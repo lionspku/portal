@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B2A5B" />
+  <title>Lions Club | Pekanbaru</title>
+  <meta name="description" content="Konvensi Tahunan ke-51 Lions Club Pekanbaru (District 307 A2)." />
+  <meta property="og:title" content="Lions Club | Pekanbaru" />
+  <meta property="og:description" content="Konvensi Tahunan ke-51 Lions Club Pekanbaru (District 307 A2)." />
+  <meta property="og:type" content="website" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0B2A5B;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #ffffff;
+    }
+
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      background-color: #ffffff;
+      display: none;
+    }
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background-color: #0B2A5B;
+      transition: opacity 0.25s ease;
+      z-index: 10;
+    }
+
+    #loading-screen.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #D4AF37;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner {
+        animation: none;
+        border-top-color: #D4AF37;
+      }
+      #loading-screen {
+        transition: none;
+      }
+    }
+
+    .loading-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .loading-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .fallback-box {
+      display: none;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      max-width: 380px;
+    }
+
+    .fallback-box.is-visible {
+      display: block;
+    }
+
+    .fallback-box p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.84);
+      margin-bottom: 12px;
+    }
+
+    .btn-direct {
+      display: inline-block;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0B2A5B;
+      background-color: #D4AF37;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+
+    .btn-direct:hover {
+      background-color: #e2bf4f;
+    }
+
+    #setup-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: #F4F6FA;
+      color: #0F172A;
+      z-index: 20;
+    }
+
+    #setup-screen.is-visible {
+      display: flex;
+    }
+
+    .setup-card {
+      width: 100%;
+      max-width: 520px;
+      background-color: #ffffff;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 28px;
+    }
+
+    .setup-card h1 {
+      font-size: 20px;
+      color: #0B2A5B;
+      margin-bottom: 10px;
+    }
+
+    .setup-card p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .setup-code {
+      background-color: #0F172A;
+      color: #E2E8F0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .setup-steps {
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #475569;
+    }
+  </style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body>
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <div class="loading-title">Lions Club | Pekanbaru</div>
+    <div class="loading-sub">Memuat aplikasi...</div>
+    <div id="fallback-box" class="fallback-box">
+      <p>Koneksi iframe terasa lambat atau diblokir oleh pengaturan cookie browser Anda.</p>
+      <a id="direct-link" class="btn-direct" href="#" target="_top" rel="noopener noreferrer">Buka Langsung Aplikasi</a>
+    </div>
+  </div>
+
+  <div id="setup-screen">
+    <div class="setup-card">
+      <h1>Konfigurasi URL Google Apps Script</h1>
+      <p>Buka file <strong>index.html</strong> ini, lalu ganti nilai <code>APPS_SCRIPT_URL</code> dengan URL Web App deployment Anda:</p>
+      <div class="setup-code">var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID_ANDA/exec';</div>
+      <ol class="setup-steps">
+        <li>Di Google Apps Script, klik <strong>Deploy &gt; Manage deployments</strong>.</li>
+        <li>Pastikan <strong>Execute as: Me</strong> dan <strong>Who has access: Anyone</strong>.</li>
+        <li>Salin Web app URL yang berakhiran <code>/exec</code> ke file ini.</li>
+        <li>Upload ulang <strong>index.html</strong> ke repository GitHub Pages Anda.</li>
+      </ol>
+    </div>
+  </div>
+
+  <iframe
+    id="app-frame"
+    title="Lions Club | Pekanbaru"
+    allow="clipboard-read; clipboard-write; camera; microphone; geolocation; fullscreen; autoplay"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade"
+    loading="eager"
+  ></iframe>
+
+  <script>
+    (function () {
+      // =====================================================================
+      // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT (.../exec)
+      // =====================================================================
+      var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec';
+
+      var iframe = document.getElementById('app-frame');
+      var loading = document.getElementById('loading-screen');
+      var fallbackBox = document.getElementById('fallback-box');
+      var directLink = document.getElementById('direct-link');
+      var setupScreen = document.getElementById('setup-screen');
+
+      var isValidUrl = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(APPS_SCRIPT_URL)
+        && APPS_SCRIPT_URL.indexOf('GANTI_DENGAN_DEPLOYMENT_ID_ANDA') === -1;
+
+      if (!isValidUrl) {
+        loading.classList.add('is-hidden');
+        loading.style.display = 'none';
+        setupScreen.classList.add('is-visible');
+        return;
+      }
+
+      var targetUrl;
+      try {
+        var parsed = new URL(APPS_SCRIPT_URL);
+        var currentParams = new URLSearchParams(window.location.search);
+        currentParams.forEach(function (val, key) {
+          if (key !== 'embed') {
+            parsed.searchParams.set(key, val);
+          }
+        });
+        parsed.searchParams.set('embed', 'github');
+        targetUrl = parsed.toString();
+      } catch (e) {
+        targetUrl = APPS_SCRIPT_URL;
+      }
+
+      directLink.href = targetUrl;
+
+      var fallbackTimer = setTimeout(function () {
+        fallbackBox.classList.add('is-visible');
+      }, 12000);
+
+      iframe.addEventListener('load', function () {
+        clearTimeout(fallbackTimer);
+        iframe.style.display = 'block';
+        loading.classList.add('is-hidden');
+        setTimeout(function () {
+          loading.style.display = 'none';
+        }, 300);
+      });
+
+      iframe.style.display = 'block';
+      iframe.src = targetUrl;
+    })();
+  </script>
+</body>
+</html>
