@@ -237,58 +237,6 @@
       // =====================================================================
       var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuV3C8Nmx84iv4ZWxoLphcagWuabLclUDsbZ30YH3KdhrTwi1KoCW1P5WkxELJIWHDZQ/exec';
 
-      var iframe = document.getElementById('app-frame');
-      var loading = document.getElementById('loading-screen');
-      var fallbackBox = document.getElementById('fallback-box');
-      var directLink = document.getElementById('direct-link');
-      var setupScreen = document.getElementById('setup-screen');
-
-      var isValidUrl = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(APPS_SCRIPT_URL)
-        && APPS_SCRIPT_URL.indexOf('GANTI_DENGAN_DEPLOYMENT_ID_ANDA') === -1;
-
-      if (!isValidUrl) {
-        loading.classList.add('is-hidden');
-        loading.style.display = 'none';
-        setupScreen.classList.add('is-visible');
-        return;
-      }
-
-      var targetUrl;
-      try {
-        var parsed = new URL(APPS_SCRIPT_URL);
-        var currentParams = new URLSearchParams(window.location.search);
-        currentParams.forEach(function (val, key) {
-          if (key !== 'embed') {
-            parsed.searchParams.set(key, val);
-          }
-        });
-        parsed.searchParams.set('embed', 'github');
-        targetUrl = parsed.toString();
-      } catch (e) {
-        targetUrl = APPS_SCRIPT_URL;
-      }
-
-      directLink.href = targetUrl;
-
-      var fallbackTimer = setTimeout(function () {
-        fallbackBox.classList.add('is-visible');
-      }, 12000);
-
-      iframe.addEventListener('load', function () {
-        clearTimeout(fallbackTimer);
-        iframe.style.display = 'block';
-        loading.classList.add('is-hidden');
-        setTimeout(function () {
-          loading.style.display = 'none';
-        }, 300);
-      });
-
-      iframe.style.display = 'block';
-      iframe.src = targetUrl;
-    })();
-  </script>
-  <script>
-    (function () {
       var BASE_PATH = '/portal';
       var PAGE_TO_PATH = {
         welcome: '',
@@ -395,6 +343,59 @@
         setTopPath('', true);
       }
 
+      var iframe = document.getElementById('app-frame');
+      var loading = document.getElementById('loading-screen');
+      var fallbackBox = document.getElementById('fallback-box');
+      var directLink = document.getElementById('direct-link');
+      var setupScreen = document.getElementById('setup-screen');
+
+      var isValidUrl = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(APPS_SCRIPT_URL)
+        && APPS_SCRIPT_URL.indexOf('GANTI_DENGAN_DEPLOYMENT_ID_ANDA') === -1;
+
+      if (!isValidUrl) {
+        loading.classList.add('is-hidden');
+        loading.style.display = 'none';
+        setupScreen.classList.add('is-visible');
+        return;
+      }
+
+      var targetUrl;
+      try {
+        var parsed = new URL(APPS_SCRIPT_URL);
+        var currentParams = new URLSearchParams(window.location.search);
+        currentParams.forEach(function (val, key) {
+          if (key !== 'embed' && key !== '__route__') {
+            parsed.searchParams.set(key, val);
+          }
+        });
+        if (initialRoute && initialRoute.page && initialRoute.page !== 'welcome') {
+          parsed.searchParams.set('page', initialRoute.page);
+          parsed.searchParams.set('autostart', '1');
+          if (initialRoute.subTab) parsed.searchParams.set('subTab', initialRoute.subTab);
+        }
+        parsed.searchParams.set('embed', 'github');
+        targetUrl = parsed.toString();
+      } catch (e) {
+        targetUrl = APPS_SCRIPT_URL;
+      }
+
+      directLink.href = targetUrl;
+
+      var fallbackTimer = setTimeout(function () {
+        fallbackBox.classList.add('is-visible');
+      }, 12000);
+
+      function hideLoader() {
+        clearTimeout(fallbackTimer);
+        iframe.style.display = 'block';
+        loading.classList.add('is-hidden');
+        setTimeout(function () {
+          loading.style.display = 'none';
+        }, 300);
+      }
+
+      iframe.addEventListener('load', hideLoader);
+
       window.addEventListener('message', function (ev) {
         if (!isGasOrigin(ev.origin) || !ev.data || typeof ev.data !== 'object') return;
         var page = String(ev.data.page || '');
@@ -405,12 +406,14 @@
         if (ev.data.type === 'LIONS_PAGE_CHANGE') {
           gasWin = ev.source;
           gasOrigin = ev.origin;
+          hideLoader();
           if (!initialRouteHandled && initialRoute && initialRoute.path) return;
           if (rawPath !== null) setTopPath(rawPath, !!ev.data.replace);
         } else if (ev.data.type === 'LIONS_READY') {
           gasWin = ev.source;
           gasOrigin = ev.origin;
           initialRouteHandled = true;
+          hideLoader();
           if (initialRoute && initialRoute.page) {
             ev.source.postMessage({
               type: 'LIONS_SET_PAGE',
@@ -433,6 +436,9 @@
           }, gasOrigin);
         }
       });
+
+      iframe.style.display = 'block';
+      iframe.src = targetUrl;
     })();
   </script>
 </body>
