@@ -289,58 +289,148 @@
   </script>
   <script>
     (function () {
-      var ALLOWED_PAGES = [
-        'welcome', 'beranda', 'profil', 'konvensi', 'katalog', 'wisata',
-        'pesanan', 'sosial', 'dokumentasi', 'keuangan', 'berkas',
-        'kuitansi', 'pesananpin', 'pengaturan'
-      ];
+      var BASE_PATH = '/portal';
+      var PAGE_TO_PATH = {
+        welcome: '',
+        beranda: 'beranda',
+        profil: 'profil',
+        konvensi: 'kegiatan/konvensi',
+        katalog: 'kegiatan/katalog',
+        wisata: 'kegiatan/wisata',
+        sosial: 'kegiatan/sosial',
+        dokumentasi: 'dokumentasi',
+        keuangan: 'administrasi/laporan-keuangan',
+        berkas: 'administrasi/berkas-administrasi',
+        kuitansi: 'administrasi/kuitansi',
+        pesanan: 'administrasi/daftar-pesanan-kostum',
+        pesananpin: 'administrasi/daftar-pesanan-pin',
+        pengaturan: 'pengaturan'
+      };
+      var ROUTE_TO_INFO = {
+        '': { page: 'welcome', subTab: '', path: '' },
+        'welcome': { page: 'welcome', subTab: '', path: '' },
+        'beranda': { page: 'beranda', subTab: '', path: 'beranda' },
+        'profil': { page: 'profil', subTab: '', path: 'profil' },
+        'kegiatan': { page: 'konvensi', subTab: '', path: 'kegiatan/konvensi' },
+        'kegiatan/konvensi': { page: 'konvensi', subTab: '', path: 'kegiatan/konvensi' },
+        'kegiatan/katalog': { page: 'katalog', subTab: '', path: 'kegiatan/katalog' },
+        'kegiatan/wisata': { page: 'wisata', subTab: '', path: 'kegiatan/wisata' },
+        'kegiatan/sosial': { page: 'sosial', subTab: '', path: 'kegiatan/sosial' },
+        'dokumentasi': { page: 'dokumentasi', subTab: '', path: 'dokumentasi' },
+        'administrasi': { page: 'keuangan', subTab: '', path: 'administrasi/laporan-keuangan' },
+        'administrasi/laporan-keuangan': { page: 'keuangan', subTab: '', path: 'administrasi/laporan-keuangan' },
+        'administrasi/berkas-administrasi': { page: 'berkas', subTab: '', path: 'administrasi/berkas-administrasi' },
+        'administrasi/kuitansi': { page: 'kuitansi', subTab: '', path: 'administrasi/kuitansi' },
+        'administrasi/kuitansi/buat-kuitansi': { page: 'kuitansi', subTab: 'editor', path: 'administrasi/kuitansi/buat-kuitansi' },
+        'administrasi/kuitansi/riwayat': { page: 'kuitansi', subTab: 'riwayat', path: 'administrasi/kuitansi/riwayat' },
+        'administrasi/kuitansi/pengaturan': { page: 'kuitansi', subTab: 'pengaturan', path: 'administrasi/kuitansi/pengaturan' },
+        'administrasi/daftar-pesanan-kostum': { page: 'pesanan', subTab: '', path: 'administrasi/daftar-pesanan-kostum' },
+        'administrasi/daftar-pesanan-pin': { page: 'pesananpin', subTab: '', path: 'administrasi/daftar-pesanan-pin' },
+        'pengaturan': { page: 'pengaturan', subTab: '', path: 'pengaturan' },
+        'konvensi': { page: 'konvensi', subTab: '', path: 'kegiatan/konvensi' },
+        'katalog': { page: 'katalog', subTab: '', path: 'kegiatan/katalog' },
+        'wisata': { page: 'wisata', subTab: '', path: 'kegiatan/wisata' },
+        'sosial': { page: 'sosial', subTab: '', path: 'kegiatan/sosial' },
+        'keuangan': { page: 'keuangan', subTab: '', path: 'administrasi/laporan-keuangan' },
+        'berkas': { page: 'berkas', subTab: '', path: 'administrasi/berkas-administrasi' },
+        'kuitansi': { page: 'kuitansi', subTab: '', path: 'administrasi/kuitansi' },
+        'pesanan': { page: 'pesanan', subTab: '', path: 'administrasi/daftar-pesanan-kostum' },
+        'pesananpin': { page: 'pesananpin', subTab: '', path: 'administrasi/daftar-pesanan-pin' }
+      };
+      var ALLOWED_PATHS = Object.keys(ROUTE_TO_INFO).map(function (k) { return ROUTE_TO_INFO[k].path; });
       var gasWin = null;
       var gasOrigin = null;
-      var initialHashHandled = false;
+      var initialRouteHandled = false;
 
       function isGasOrigin(origin) {
         return origin === 'https://script.google.com' ||
           /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(origin || '');
       }
 
-      function setTopHash(page) {
-        if (ALLOWED_PAGES.indexOf(page) === -1) return;
-        var target = '#' + page;
-        if (window.location.hash !== target) {
-          try {
-            window.history.replaceState(null, '', target);
-          } catch (e) {
-            window.location.hash = target;
+      function buildFullUrl(relPath) {
+        return relPath ? (BASE_PATH + '/' + relPath) : (BASE_PATH + '/');
+      }
+
+      function cleanRelPath(raw) {
+        return String(raw || '').toLowerCase().replace(/^\/+|\/+$/g, '');
+      }
+
+      function resolveCurrentRoute() {
+        var params = new URLSearchParams(window.location.search || '');
+        var fromQuery = params.get('__route__');
+        if (fromQuery !== null) {
+          var qKey = cleanRelPath(fromQuery);
+          return Object.prototype.hasOwnProperty.call(ROUTE_TO_INFO, qKey) ? ROUTE_TO_INFO[qKey] : null;
+        }
+        var hashKey = cleanRelPath((window.location.hash || '').replace(/^#/, ''));
+        if (hashKey && Object.prototype.hasOwnProperty.call(ROUTE_TO_INFO, hashKey)) {
+          return ROUTE_TO_INFO[hashKey];
+        }
+        var pathname = window.location.pathname || '';
+        if (pathname.indexOf(BASE_PATH + '/') === 0) {
+          var pKey = cleanRelPath(pathname.slice(BASE_PATH.length + 1));
+          if (pKey && Object.prototype.hasOwnProperty.call(ROUTE_TO_INFO, pKey)) {
+            return ROUTE_TO_INFO[pKey];
           }
         }
+        return null;
+      }
+
+      function setTopPath(relPath, useReplace) {
+        var clean = cleanRelPath(relPath);
+        if (ALLOWED_PATHS.indexOf(clean) === -1) return;
+        var nextUrl = buildFullUrl(clean);
+        var currentUrl = window.location.pathname + window.location.search + window.location.hash;
+        if (currentUrl === nextUrl) return;
+        try {
+          if (useReplace) window.history.replaceState({ path: clean }, '', nextUrl);
+          else window.history.pushState({ path: clean }, '', nextUrl);
+        } catch (e) {}
+      }
+
+      var initialRoute = resolveCurrentRoute();
+      if (initialRoute) {
+        setTopPath(initialRoute.path, true);
+      } else if ((window.location.search || '').indexOf('__route__=') !== -1 || window.location.hash) {
+        setTopPath('', true);
       }
 
       window.addEventListener('message', function (ev) {
         if (!isGasOrigin(ev.origin) || !ev.data || typeof ev.data !== 'object') return;
-        var page = String(ev.data.page || '').replace(/^#/, '');
-        var currentHash = (window.location.hash || '').replace(/^#/, '');
+        var page = String(ev.data.page || '');
+        var rawPath = (typeof ev.data.path === 'string')
+          ? cleanRelPath(ev.data.path)
+          : (Object.prototype.hasOwnProperty.call(PAGE_TO_PATH, page) ? PAGE_TO_PATH[page] : null);
 
         if (ev.data.type === 'LIONS_PAGE_CHANGE') {
           gasWin = ev.source;
           gasOrigin = ev.origin;
-          if (!initialHashHandled && currentHash && ALLOWED_PAGES.indexOf(currentHash) !== -1) return;
-          setTopHash(page);
+          if (!initialRouteHandled && initialRoute && initialRoute.path) return;
+          if (rawPath !== null) setTopPath(rawPath, !!ev.data.replace);
         } else if (ev.data.type === 'LIONS_READY') {
           gasWin = ev.source;
           gasOrigin = ev.origin;
-          initialHashHandled = true;
-          if (currentHash && ALLOWED_PAGES.indexOf(currentHash) !== -1) {
-            ev.source.postMessage({ type: 'LIONS_SET_PAGE', page: currentHash }, ev.origin);
-          } else if (ALLOWED_PAGES.indexOf(page) !== -1) {
-            setTopHash(page);
+          initialRouteHandled = true;
+          if (initialRoute && initialRoute.page) {
+            ev.source.postMessage({
+              type: 'LIONS_SET_PAGE',
+              page: initialRoute.page,
+              subTab: initialRoute.subTab || ''
+            }, ev.origin);
+          } else if (rawPath !== null) {
+            setTopPath(rawPath, true);
           }
         }
       });
 
-      window.addEventListener('hashchange', function () {
-        var h = (window.location.hash || '').replace(/^#/, '');
-        if (gasWin && gasOrigin && ALLOWED_PAGES.indexOf(h) !== -1) {
-          gasWin.postMessage({ type: 'LIONS_SET_PAGE', page: h }, gasOrigin);
+      window.addEventListener('popstate', function () {
+        var info = resolveCurrentRoute() || { page: 'welcome', subTab: '', path: '' };
+        if (gasWin && gasOrigin) {
+          gasWin.postMessage({
+            type: 'LIONS_SET_PAGE',
+            page: info.page,
+            subTab: info.subTab || ''
+          }, gasOrigin);
         }
       });
     })();
