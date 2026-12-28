@@ -287,5 +287,63 @@
       iframe.src = targetUrl;
     })();
   </script>
+  <script>
+    (function () {
+      var ALLOWED_PAGES = [
+        'welcome', 'beranda', 'profil', 'konvensi', 'katalog', 'wisata',
+        'pesanan', 'sosial', 'dokumentasi', 'keuangan', 'berkas',
+        'kuitansi', 'pesananpin', 'pengaturan'
+      ];
+      var gasWin = null;
+      var gasOrigin = null;
+      var initialHashHandled = false;
+
+      function isGasOrigin(origin) {
+        return origin === 'https://script.google.com' ||
+          /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(origin || '');
+      }
+
+      function setTopHash(page) {
+        if (ALLOWED_PAGES.indexOf(page) === -1) return;
+        var target = '#' + page;
+        if (window.location.hash !== target) {
+          try {
+            window.history.replaceState(null, '', target);
+          } catch (e) {
+            window.location.hash = target;
+          }
+        }
+      }
+
+      window.addEventListener('message', function (ev) {
+        if (!isGasOrigin(ev.origin) || !ev.data || typeof ev.data !== 'object') return;
+        var page = String(ev.data.page || '').replace(/^#/, '');
+        var currentHash = (window.location.hash || '').replace(/^#/, '');
+
+        if (ev.data.type === 'LIONS_PAGE_CHANGE') {
+          gasWin = ev.source;
+          gasOrigin = ev.origin;
+          if (!initialHashHandled && currentHash && ALLOWED_PAGES.indexOf(currentHash) !== -1) return;
+          setTopHash(page);
+        } else if (ev.data.type === 'LIONS_READY') {
+          gasWin = ev.source;
+          gasOrigin = ev.origin;
+          initialHashHandled = true;
+          if (currentHash && ALLOWED_PAGES.indexOf(currentHash) !== -1) {
+            ev.source.postMessage({ type: 'LIONS_SET_PAGE', page: currentHash }, ev.origin);
+          } else if (ALLOWED_PAGES.indexOf(page) !== -1) {
+            setTopHash(page);
+          }
+        }
+      });
+
+      window.addEventListener('hashchange', function () {
+        var h = (window.location.hash || '').replace(/^#/, '');
+        if (gasWin && gasOrigin && ALLOWED_PAGES.indexOf(h) !== -1) {
+          gasWin.postMessage({ type: 'LIONS_SET_PAGE', page: h }, gasOrigin);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
